@@ -4,6 +4,7 @@ import { ReactNode } from 'react';
 import Image from 'next/image';
 import { Logo } from './Media/Logo';
 import { Text } from './UI/Text';
+import { SupportButton } from './SupportButton';
 
 const Shell = styled.div`
   min-height: 100vh;
@@ -49,11 +50,11 @@ const NavList = styled.div`
 `;
 
 interface NavLinkProps {
-  active?: boolean;
+  $active?: boolean;
 }
 
 const NavLink = styled.span<NavLinkProps>`
-  color: ${(props) => (props.active ? '#fff' : '#c8c8c8')};
+  color: ${(props) => (props.$active ? '#fff' : '#c8c8c8')};
   font-weight: 500;
   transition: color 0.2s ease;
   &:hover {
@@ -125,16 +126,16 @@ export default function Layout({ children, currentPath }: LayoutProps) {
           </Link>
           <NavList>
             <Link href="/" passHref>
-              <NavLink active={currentPath === '/'}>Home</NavLink>
+              <NavLink $active={currentPath === '/'}>Home</NavLink>
             </Link>
             <Link href="/projects" passHref>
-              <NavLink active={currentPath === '/projects'}>Projects</NavLink>
+              <NavLink $active={currentPath === '/projects'}>Projects</NavLink>
             </Link>
             <Link href="/about" passHref>
-              <NavLink active={currentPath === '/about'}>About</NavLink>
+              <NavLink $active={currentPath === '/about'}>About</NavLink>
             </Link>
             <Link href="/contact" passHref>
-              <NavLink active={currentPath === '/contact'}>Contact</NavLink>
+              <NavLink $active={currentPath === '/contact'}>Contact</NavLink>
             </Link>
           </NavList>
         </Nav>
@@ -155,6 +156,7 @@ export default function Layout({ children, currentPath }: LayoutProps) {
           <Text>
           <FooterLink href="/privacy-statement">Privacy statement</FooterLink><br/>
           <FooterLink href="/terms-and-conditions">Terms & conditions</FooterLink><br/>
+          <FooterLink href="/addons/license">Addon license</FooterLink><br/>
           </Text>
         </FooterColumn>
         <FooterColumn>
@@ -191,6 +193,7 @@ export default function Layout({ children, currentPath }: LayoutProps) {
           <span style={{ display: 'inline-block', padding: '0 3px' }}>-</span> Space Corp
         </div>
       </Footer>
+      <SupportButton />
     </Shell>
   );
 }

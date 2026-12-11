@@ -3,6 +3,7 @@ import Link from 'next/link';
 import styled from 'styled-components';
 import { GetStaticProps, GetStaticPaths } from 'next';
 import {
+  getProjectByAlias,
   getProjectById,
   getCategoryById,
   projects,
@@ -166,10 +167,108 @@ const RelatedProjectLink = styled(Link)`
   }
 `;
 
+const FeatureList = styled.ul`
+  margin: 0;
+  padding-left: 1.2rem;
+  color: #c9c9c9;
+  line-height: 1.8;
+`;
+
+const CommandList = styled.dl`
+  margin: 0;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 20px;
+  color: #c9c9c9;
+
+  dt {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: #fff;
+  }
+
+  dd {
+    margin: 0;
+  }
+`;
+
+const Note = styled.p`
+  margin: 0;
+  padding: 14px 18px;
+  border-left: 3px solid #00999a;
+  background: rgba(255, 255, 255, 0.03);
+  color: #c9c9c9;
+  line-height: 1.7;
+`;
+
+const ExtensionList = styled.div`
+  display: grid;
+  gap: 12px;
+`;
+
+const Extension = styled.div`
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.02);
+
+  h3 {
+    margin: 0 0 6px;
+    font-size: 1rem;
+  }
+
+  p {
+    margin: 0 0 10px;
+    color: #c9c9c9;
+    line-height: 1.6;
+  }
+`;
+
+const InlineLinks = styled.div`
+  display: flex;
+  gap: 16px;
+  font-size: 0.9rem;
+
+  a {
+    color: #00999a;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+`;
+
+const DownloadButton = styled.a`
+  display: block;
+  padding: 12px 16px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  text-align: center;
+  transition: background 0.2s ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.14);
+  }
+`;
+
+const SmallText = styled.p`
+  margin: 12px 0 0;
+  font-size: 0.85rem;
+  color: #a0a0a0;
+  line-height: 1.6;
+
+  a {
+    color: #00999a;
+  }
+`;
+
 interface PageProps {
   project: Project;
   category: Category;
   relatedProjects: Project[];
+  redirectFrom?: string;
 }
 
 interface JsonLd {
@@ -188,9 +287,34 @@ interface JsonLd {
   inLanguage: string;
 }
 
-export default function ProjectPage({ project, category, relatedProjects }: PageProps) {
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://spacecorp.com';
+export default function ProjectPage({
+  project,
+  category,
+  relatedProjects,
+  redirectFrom,
+}: PageProps) {
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://spacecorp.nl';
   const projectUrl = `${baseUrl}/projects/${project.id}`;
+
+  if (redirectFrom) {
+    return (
+      <>
+        <Head>
+          <title>{`${project.title} | Space Corp Projects`}</title>
+          <meta httpEquiv="refresh" content={`0; url=/projects/${project.id}`} />
+          <link rel="canonical" href={projectUrl} />
+          <meta name="robots" content="noindex, follow" />
+        </Head>
+        <Container>
+          <SectionText>
+            This page has moved to <Link href={`/projects/${project.id}`}>{project.title}</Link>.
+          </SectionText>
+        </Container>
+      </>
+    );
+  }
+
+  const addon = project.addon;
   const jsonLd: JsonLd = {
     '@context': 'https://schema.org',
     '@type': 'CreativeWork',
@@ -261,6 +385,68 @@ export default function ProjectPage({ project, category, relatedProjects }: Page
               <SectionText>{project.longDescription}</SectionText>
             </Section>
 
+            {addon && (
+              <>
+                <Section>
+                  <SectionTitle>Features</SectionTitle>
+                  <FeatureList>
+                    {addon.highlights.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </FeatureList>
+                </Section>
+
+                {addon.howTo && (
+                  <Section>
+                    <SectionTitle>Getting started</SectionTitle>
+                    <SectionText>{addon.howTo}</SectionText>
+                  </Section>
+                )}
+
+                {addon.extensions && addon.extensions.length > 0 && (
+                  <Section>
+                    <SectionTitle>Window packs</SectionTitle>
+                    <ExtensionList>
+                      {addon.extensions.map((extension) => (
+                        <Extension key={extension.title}>
+                          <h3>{extension.title}</h3>
+                          <p>{extension.description}</p>
+                          <InlineLinks>
+                            {extension.curseforge && (
+                              <a href={extension.curseforge} target="_blank" rel="noopener">
+                                CurseForge
+                              </a>
+                            )}
+                            {extension.wago && (
+                              <a href={extension.wago} target="_blank" rel="noopener">
+                                Wago
+                              </a>
+                            )}
+                          </InlineLinks>
+                        </Extension>
+                      ))}
+                    </ExtensionList>
+                  </Section>
+                )}
+
+                {addon.commands && addon.commands.length > 0 && (
+                  <Section>
+                    <SectionTitle>Slash commands</SectionTitle>
+                    <CommandList>
+                      {addon.commands.map((item) => (
+                        <div key={item.command} style={{ display: 'contents' }}>
+                          <dt>{item.command}</dt>
+                          <dd>{item.description}</dd>
+                        </div>
+                      ))}
+                    </CommandList>
+                  </Section>
+                )}
+
+                {addon.note && <Note>{addon.note}</Note>}
+              </>
+            )}
+
             <Section>
               <SectionTitle>Category</SectionTitle>
               <div>
@@ -270,6 +456,23 @@ export default function ProjectPage({ project, category, relatedProjects }: Page
           </MainContent>
 
           <Sidebar>
+            {addon && (
+              <Card>
+                <CardTitle>Download</CardTitle>
+                <DownloadButton href={addon.curseforge} target="_blank" rel="noopener">
+                  Get it on CurseForge
+                </DownloadButton>
+                <DownloadButton href={addon.wago} target="_blank" rel="noopener">
+                  Get it on Wago
+                </DownloadButton>
+                <SmallText>Works on: {addon.gameVersions.join(', ')}.</SmallText>
+                <SmallText>
+                  © Space Corp. All rights reserved. See the{' '}
+                  <Link href="/addons/license">addon license</Link>.
+                </SmallText>
+              </Card>
+            )}
+
             <Card>
               <CardTitle>Tags</CardTitle>
               <TagContainer>
@@ -306,7 +509,8 @@ interface Params extends ParsedUrlQuery {
 }
 
 export const getStaticProps: GetStaticProps<PageProps, Params> = ({ params }) => {
-  const project = getProjectById(params?.id || '');
+  const id = params?.id || '';
+  const project = getProjectById(id) || getProjectByAlias(id);
 
   if (!project) {
     return {
@@ -333,13 +537,15 @@ export const getStaticProps: GetStaticProps<PageProps, Params> = ({ params }) =>
       project,
       category,
       relatedProjects,
+      ...(project.id !== id ? { redirectFrom: id } : {}),
     },
   };
 };
 
 export const getStaticPaths: GetStaticPaths<Params> = () => {
-  const paths = projects.map((project) => ({
-    params: { id: project.id },
+  const ids = projects.flatMap((project) => [project.id, ...(project.aliases || [])]);
+  const paths = ids.map((id) => ({
+    params: { id },
   }));
 
   return {

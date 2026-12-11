@@ -165,8 +165,8 @@ function sortByDate<T>(
 ): T[] {
   return [...array].sort((a, b) => {
     // Safely convert values to timestamps
-    const dateA = new Date(a[key] as any).getTime();
-    const dateB = new Date(b[key] as any).getTime();
+    const dateA = new Date(a[key] as string | number | Date | undefined).getTime();
+    const dateB = new Date(b[key] as string | number | Date | undefined).getTime();
 
     // Handle invalid or missing dates gracefully
     if (isNaN(dateA)) return 1;
@@ -176,10 +176,10 @@ function sortByDate<T>(
   });
 }
 
-function scrollIntoView(id) {
+function scrollIntoView(id: string) {
   const scrollOffset = -130;
 
-  return (event) => {
+  return (event?: { preventDefault?: () => void }) => {
     // 1. Prevent default behavior if an event object exists
     if (event && typeof event.preventDefault === 'function') {
       event.preventDefault();
@@ -224,7 +224,7 @@ const Projects: NextPage = () => {
           property="og:description"
           content="Explore our creative projects across multiple categories."
         />
-        <link rel="canonical" href="https://spacecorp.com/projects" />
+        <link rel="canonical" href="https://spacecorp.nl/projects" />
       </Head>
       <PageTitle>Projects</PageTitle>
       <CategoryGrid>
