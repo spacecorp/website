@@ -175,10 +175,10 @@ export default function Layout({ children, currentPath }: LayoutProps) {
         <FooterColumn>
           <FooterLabel>Company</FooterLabel>
           <Text>
-            <strong>Space Corp</strong><br/>
-            Aletta Jacobslaan 12 <br/>
-            2314EM Leiden<br/>
-          The Netherlands</Text>
+            <strong>Space Corp</strong>
+            <br />
+            Leiden, The Netherlands
+          </Text>
         </FooterColumn>
         <div
           style={{
