@@ -57,6 +57,14 @@ export interface Project {
     web?: string;
   }[];
   featuredOn?: { web: string; platform: string; shortDescription: string }[];
+  /** Square image shown next to the title. */
+  logo?: string;
+  highlights?: string[];
+  gallery?: AddonImage[];
+  galleryStyle?: 'landscape' | 'portrait';
+  note?: string;
+  /** Main call to action, shown as the first button in the sidebar. */
+  cta?: { label: string; href: string };
   links?: {
     appleStore?: string;
     playStore?: string;
@@ -98,13 +106,40 @@ export const projects: Project[] = [
     id: 'everyday-t',
     category: '3d',
     title: 'Everyday T',
-    description: '3D design and visualization for apparel concepts.',
+    description:
+      'A designer table lamp you print yourself, made for the Bambu Lab LED Lamp Kit 001.',
     longDescription:
-      'Everyday T represents our exploration into 3D design and visualization for modern apparel. This project showcases detailed modeling, realistic texturing, and conceptual design thinking applied to wearable fashion technology.',
-    tags: ['3D', 'Design'],
-    image: '/gallery/3d-1.svg',
+      "Everyday T is a modern table lamp with a clean, Dutch-design silhouette and a warm, downward glow. Print it in translucent PETG for a soft, luminous shade, or go bold with bright PLA colours. It prints in one go, clicks together in minutes without tools or glue, and fits a minimalist living room just as well as a kid's bedroom.",
+    tags: ['3D printing', 'Product design', 'Lighting'],
+    image: '/media/everyday-t/everyday-t-1.webp',
     featured: true,
-    date: new Date('February 2, 2026').toISOString(),
+    date: new Date('February 12, 2026').toISOString(),
+    logo: '/media/everyday-t/everyday-t-1.webp',
+    highlights: [
+      'A timeless table lamp for the Bambu Lab LED Lamp Kit 001',
+      'Beginner-friendly, with ready-to-print profiles',
+      'Clicks together in minutes, no tools, glue or sanding',
+      'Glows beautifully in translucent PETG, or pops in bold PLA colours',
+      'Free to download on MakerWorld',
+    ],
+    gallery: [
+      { src: '/media/everyday-t/everyday-t-1.webp', alt: 'Everyday T table lamp in rose' },
+      { src: '/media/everyday-t/everyday-t-2.webp', alt: 'Everyday T lamp' },
+      { src: '/media/everyday-t/everyday-t-3.webp', alt: 'Everyday T glowing in a living room' },
+      { src: '/media/everyday-t/everyday-t-4.webp', alt: 'Everyday T lamp' },
+      { src: '/media/everyday-t/everyday-t-5.webp', alt: 'Everyday T lamp' },
+      { src: '/media/everyday-t/everyday-t-6.webp', alt: 'Everyday T lamp' },
+      { src: '/media/everyday-t/everyday-t-7.webp', alt: 'Everyday T lamp' },
+      { src: '/media/everyday-t/everyday-t-8.webp', alt: 'Everyday T lamp' },
+      { src: '/media/everyday-t/everyday-t-9.webp', alt: 'Everyday T lamp' },
+      { src: '/media/everyday-t/everyday-t-10.webp', alt: 'Everyday T lamp' },
+      { src: '/media/everyday-t/everyday-t-11.webp', alt: 'Everyday T lamp' },
+      { src: '/media/everyday-t/everyday-t-12.webp', alt: 'Everyday T glowing red at night' },
+    ],
+    cta: {
+      label: 'Download Everyday T on MakerWorld',
+      href: 'https://makerworld.com/en/models/2388736-everyday-t-led-lamp-kit-001',
+    },
     links: {
       web: 'https://makerworld.com/en/models/2388736-everyday-t-led-lamp-kit-001',
     },
@@ -454,15 +489,55 @@ export const projects: Project[] = [
   // Apps/Interactive/Web Category
   {
     id: 'chase-bliss-presets',
+    aliases: ['presets-for-chase-bliss'],
     category: 'interactive',
     title: 'Presets for Chase Bliss',
-    description: 'Web tool for managing and organizing presets for Chase Bliss Audio gear.',
+    description:
+      'Build, save and send presets for your Chase Bliss pedals over Bluetooth, from your phone.',
     longDescription:
-      'Chase Bliss Presets is a web application that allows audio engineers and musicians to manage, organize, and share presets for Chase Bliss Audio equipment, streamlining the workflow for creative professionals.',
-    tags: ['App', 'Midi', 'Hardware control'],
-    image: '/gallery/app-1.svg',
-    date: new Date('Januari 25, 2025').toISOString(),
+      'Presets for Chase Bliss puts every Chase Bliss pedal in your pocket. Turn photorealistic knobs and switches, dial in your perfect tone, save it as a preset and send it straight to your pedal with a single tap. Explore what other players have created, share your own sounds and keep your whole collection organised, at your desk or on stage.',
+    tags: ['App', 'MIDI', 'Hardware control', 'iOS', 'Android'],
+    image: '/media/presets-for-chase-bliss/screen-1.webp',
+    date: new Date('April 25, 2025').toISOString(),
     featured: true,
+    logo: '/media/presets-for-chase-bliss/logo.webp',
+    highlights: [
+      'Send complete presets to your pedal over Bluetooth MIDI',
+      'Live mode: every knob turn reaches your pedal in real time',
+      'Photorealistic, interactive renderings of every Chase Bliss pedal',
+      'A community library to discover and share presets',
+      'Factory presets and pedal manuals right inside the app',
+      'Your collection synced across devices, or backed up locally',
+    ],
+    gallery: [
+      {
+        src: '/media/presets-for-chase-bliss/screen-1.webp',
+        alt: 'Your pedal collection on a shelf',
+      },
+      {
+        src: '/media/presets-for-chase-bliss/screen-2.webp',
+        alt: 'Presets for Chase Bliss screen',
+      },
+      {
+        src: '/media/presets-for-chase-bliss/screen-3.webp',
+        alt: 'Presets for Chase Bliss screen',
+      },
+      { src: '/media/presets-for-chase-bliss/screen-4.webp', alt: 'Dip switch settings' },
+      {
+        src: '/media/presets-for-chase-bliss/screen-5.webp',
+        alt: 'Presets for Chase Bliss screen',
+      },
+      {
+        src: '/media/presets-for-chase-bliss/screen-6.webp',
+        alt: 'Presets for Chase Bliss screen',
+      },
+    ],
+    galleryStyle: 'portrait',
+    note: 'Presets for Chase Bliss is an unofficial, fan-made app. It is not affiliated with or endorsed by Chase Bliss.',
+    cta: {
+      label: 'Visit presetsforchasebliss.com',
+      href: 'https://presetsforchasebliss.com/',
+    },
     collaboration: [{ name: 'Laurens Lamberts Software', web: 'https://www.laurenslamberts.nl/' }],
     links: {
       web: 'https://presetsforchasebliss.com/',

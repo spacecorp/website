@@ -188,15 +188,19 @@ const TitleRow = styled.div`
 const Logo = styled.img`
   width: 88px;
   height: 88px;
+  object-fit: cover;
   border-radius: 18px;
   border: 1px solid rgba(255, 255, 255, 0.12);
   flex-shrink: 0;
 `;
 
-const GalleryGrid = styled.div`
+const GalleryGrid = styled.div<{ $portrait?: boolean }>`
   display: grid;
   gap: 12px;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(${(props) => (props.$portrait ? '150px' : '200px')}, 1fr)
+  );
 
   a {
     display: block;
@@ -208,7 +212,7 @@ const GalleryGrid = styled.div`
 
   img {
     width: 100%;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: ${(props) => (props.$portrait ? '9 / 19' : '4 / 3')};
     object-fit: contain;
     background: rgba(0, 0, 0, 0.35);
     transition: transform 0.3s ease;
@@ -353,7 +357,9 @@ export default function ProjectPage({
   }
 
   const addon = project.addon;
-  const shareImage = project.image || addon?.logo;
+  const logo = project.logo || addon?.logo;
+  const shareImage = project.image || logo;
+  const hasGeneralDetails = !addon && !!(project.highlights || project.gallery || project.note);
   const jsonLd: JsonLd = {
     '@context': 'https://schema.org',
     '@type': 'CreativeWork',
@@ -410,7 +416,7 @@ export default function ProjectPage({
 
         <Header>
           <TitleRow>
-            {addon?.logo && <Logo src={addon.logo} alt={`${project.title} logo`} />}
+            {logo && <Logo src={logo} alt={`${project.title} logo`} />}
             <ProjectTitle>{project.title}</ProjectTitle>
           </TitleRow>
           <ProjectMeta>
@@ -418,7 +424,9 @@ export default function ProjectPage({
           </ProjectMeta>
         </Header>
 
-        {project.image && !addon && <ProjectImage src={project.image} alt={project.title} />}
+        {project.image && !addon && !project.gallery && (
+          <ProjectImage src={project.image} alt={project.title} />
+        )}
 
         <Content>
           <MainContent>
@@ -426,6 +434,51 @@ export default function ProjectPage({
               <SectionTitle>About</SectionTitle>
               <SectionText>{project.longDescription}</SectionText>
             </Section>
+
+            {hasGeneralDetails && (
+              <>
+                {project.highlights && (
+                  <Section>
+                    <SectionTitle>Highlights</SectionTitle>
+                    <FeatureList>
+                      {project.highlights.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </FeatureList>
+                  </Section>
+                )}
+
+                {project.gallery && project.gallery.length > 0 && (
+                  <Section>
+                    <SectionTitle>Gallery</SectionTitle>
+                    <GalleryGrid $portrait={project.galleryStyle === 'portrait'}>
+                      {project.gallery.map((image) => (
+                        <a key={image.src} href={image.src} target="_blank" rel="noopener">
+                          <img src={image.src} alt={image.alt} loading="lazy" />
+                        </a>
+                      ))}
+                    </GalleryGrid>
+                  </Section>
+                )}
+
+                {project.note && <Note>{project.note}</Note>}
+
+                {project.cta && (
+                  <Section>
+                    <SectionText>
+                      <a
+                        href={project.cta.href}
+                        target="_blank"
+                        rel="noopener"
+                        style={{ color: '#00999a' }}
+                      >
+                        {project.cta.label}
+                      </a>
+                    </SectionText>
+                  </Section>
+                )}
+              </>
+            )}
 
             {addon && (
               <>
@@ -555,6 +608,55 @@ export default function ProjectPage({
                   <SmallText>
                     © Space Corp. All rights reserved. See the{' '}
                     <Link href="/addons/license">addon license</Link>.
+                  </SmallText>
+                )}
+              </Card>
+            )}
+
+            {!addon && (project.cta || project.links) && (
+              <Card>
+                <CardTitle>Get it</CardTitle>
+                {project.cta && (
+                  <DownloadButton href={project.cta.href} target="_blank" rel="noopener">
+                    {project.cta.label}
+                  </DownloadButton>
+                )}
+                {project.links?.web && project.links.web !== project.cta?.href && (
+                  <DownloadButton href={project.links.web} target="_blank" rel="noopener">
+                    Visit the website
+                  </DownloadButton>
+                )}
+                {project.links?.appleStore && (
+                  <DownloadButton href={project.links.appleStore} target="_blank" rel="noopener">
+                    Download on the App Store
+                  </DownloadButton>
+                )}
+                {project.links?.playStore && (
+                  <DownloadButton href={project.links.playStore} target="_blank" rel="noopener">
+                    Get it on Google Play
+                  </DownloadButton>
+                )}
+                {project.links?.source && (
+                  <DownloadButton href={project.links.source} target="_blank" rel="noopener">
+                    View the source
+                  </DownloadButton>
+                )}
+                {project.collaboration && project.collaboration.length > 0 && (
+                  <SmallText>
+                    Made together with{' '}
+                    {project.collaboration.map((partner, index) => (
+                      <span key={partner.name}>
+                        {index > 0 && ', '}
+                        {partner.web ? (
+                          <a href={partner.web} target="_blank" rel="noopener">
+                            {partner.name}
+                          </a>
+                        ) : (
+                          partner.name
+                        )}
+                      </span>
+                    ))}
+                    .
                   </SmallText>
                 )}
               </Card>
