@@ -11,26 +11,24 @@ const CategoryGrid = styled.div`
   margin: 36px 0;
   flex-wrap: wrap;
 
-justify-content: space-evenly;
+  justify-content: space-evenly;
 
   @media (min-width: 748px) {
     justify-content: unset;
-
   }
-
 `;
 
 const CategoryLabel = styled.div`
-align-self: center;
-flex: 100%;
+  align-self: center;
+  flex: 100%;
 
   @media (min-width: 748px) {
     flex: unset;
   }
-`
+`;
 
 const CategoryCard = styled.button`
-  padding: .8rem;
+  padding: 0.8rem;
   display: block;
   cursor: pointer;
   background: rgba(255, 255, 255, 0.03);
@@ -41,7 +39,7 @@ const CategoryCard = styled.button`
   transition: color 0.3s ease-in-out;
 
   &:hover {
-    color: #00999A;
+    color: #00999a;
   }
 `;
 
@@ -87,7 +85,6 @@ const GalleryText = styled.p`
   line-height: 1.7;
 `;
 
-
 const ProjectItem = styled.button`
   padding: 20px;
   background: rgba(255, 255, 255, 0.03);
@@ -105,6 +102,14 @@ const ProjectItem = styled.button`
     border-color: rgba(255, 255, 255, 0.15);
     transform: translateY(-2px);
   }
+`;
+
+const ProjectLogo = styled.img`
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
 `;
 
 const ProjectTitle = styled.h3`
@@ -157,12 +162,7 @@ interface GalleryItem {
   text: string;
 }
 
-
-function sortByDate<T>(
-  array: T[], 
-  key: keyof T, 
-  order: 'asc' | 'desc' = 'desc'
-): T[] {
+function sortByDate<T>(array: T[], key: keyof T, order: 'asc' | 'desc' = 'desc'): T[] {
   return [...array].sort((a, b) => {
     // Safely convert values to timestamps
     const dateA = new Date(a[key] as string | number | Date | undefined).getTime();
@@ -191,19 +191,19 @@ function scrollIntoView(id: string) {
     }
 
     const element = document.getElementById(id);
-    
+
     if (element) {
       // 3. Safely calculate absolute position and apply offset
       const offsetTop = element.getBoundingClientRect().top + window.scrollY + scrollOffset;
-      
+
       window.scrollTo({
         top: offsetTop,
-        behavior: 'smooth'
+        behavior: 'smooth',
       });
     }
   };
 }
-const sortedProjects = sortByDate(projects, 'date').filter(item => !item.hidden)
+const sortedProjects = sortByDate(projects, 'date').filter((item) => !item.hidden);
 
 const Projects: NextPage = () => {
   return (
@@ -237,15 +237,17 @@ const Projects: NextPage = () => {
       </CategoryGrid>
       <h2 style={{ marginTop: '48px' }}>Featured gallery</h2>
       <Gallery>
-        {sortedProjects.filter((item) => item.featured).map((item) => (
-          <GalleryItem key={item.title}>
-            <GalleryImage src={item.image} alt={item.title} />
-            <GalleryCaption>
-              <GalleryTitle>{item.title}</GalleryTitle>
-              <GalleryText>{item.description}</GalleryText>
-            </GalleryCaption>
-          </GalleryItem>
-        ))}
+        {sortedProjects
+          .filter((item) => item.featured)
+          .map((item) => (
+            <GalleryItem key={item.title}>
+              <GalleryImage src={item.image} alt={item.title} />
+              <GalleryCaption>
+                <GalleryTitle>{item.title}</GalleryTitle>
+                <GalleryText>{item.description}</GalleryText>
+              </GalleryCaption>
+            </GalleryItem>
+          ))}
       </Gallery>
       <hr style={{ marginTop: '48px', height: 1, borderTop: 0, borderBottom: '1px solid #555' }} />
       {categories.map((category) => {
@@ -258,6 +260,9 @@ const Projects: NextPage = () => {
                 <Link key={project.id} href={`/projects/${project.id}`}>
                   {/* @next-codemod-error This Link previously used the now removed `legacyBehavior` prop, and has a child that might not be an anchor. The codemod bailed out of lifting the child props to the Link. Check that the child component does not render an anchor, and potentially move the props manually to Link. */}
                   <ProjectItem>
+                    {project.addon?.logo && (
+                      <ProjectLogo src={project.addon.logo} alt="" loading="lazy" />
+                    )}
                     <ProjectTitle>{project.title}</ProjectTitle>
                     <ProjectDescription>{project.description}</ProjectDescription>
                     <TagContainer>
@@ -272,7 +277,6 @@ const Projects: NextPage = () => {
           </CategorySection>
         ) : null;
       })}
-      
     </>
   );
 };

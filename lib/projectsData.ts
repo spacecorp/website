@@ -3,12 +3,14 @@ export interface Category {
   title: string;
 }
 
-export interface AddonCommand {
-  command: string;
-  description: string;
+export interface AddonImage {
+  src: string;
+  alt: string;
 }
 
 export interface AddonExtension {
+  /** Page id of the extension on this site. */
+  id?: string;
   title: string;
   description: string;
   curseforge?: string;
@@ -16,14 +18,18 @@ export interface AddonExtension {
 }
 
 export interface AddonDetails {
+  logo?: string;
   highlights: string[];
-  howTo?: string;
-  commands?: AddonCommand[];
+  gallery?: AddonImage[];
   extensions?: AddonExtension[];
+  /** Page id of the addon this one extends. */
+  parent?: string;
   note?: string;
+  /** Older addon that is no longer updated and not covered by the addon license page. */
+  legacy?: boolean;
   gameVersions: string[];
   curseforge: string;
-  wago: string;
+  wago?: string;
 }
 
 export interface Project {
@@ -119,62 +125,153 @@ export const projects: Project[] = [
 
   // Games/Addons Category (World of Warcraft)
   {
-    id: 'i-taunted',
-    aliases: ['itaunted'],
+    id: 'divine-window',
     category: 'games',
-    title: 'I Taunted',
+    title: 'Divine Window',
     description:
-      'A tiny taunt announcer for tanks: one raid chat line every time you or your pet taunt.',
+      'Your buffs, debuffs and cooldowns, reimagined as a glowing hand-drawn stained-glass window.',
     longDescription:
-      'I Taunted tells your raid when you taunt. Whenever you or your pet pull a boss or add off someone, it posts one short line in raid chat with the raid marker of the target, so your co-tank and healers know straight away who should have aggro.',
-    tags: ['World of Warcraft', 'Addon', 'Tanking', 'Raiding'],
-    date: new Date('June 23, 2020').toISOString(),
+      'Divine Window turns aura tracking into art. Every buff, debuff or cooldown you care about becomes a piece of a hand-drawn stained-glass window that lights up the moment it is active. One glance tells you what is running, and your interface finally looks as epic as your character.',
+    tags: ['World of Warcraft', 'Addon', 'UI', 'Artwork'],
+    date: new Date('August 11, 2024').toISOString(),
+    featured: true,
+    image: '/addons/divine-window/sally-whitemane-fx.webp',
     addon: {
+      logo: '/addons/divine-window/logo.webp',
       highlights: [
-        'Announces class taunts, pet taunts and engineering trinkets',
-        'Area taunts are only announced when they actually taunted something, with a short cooldown so chat stays readable',
-        'Only speaks up in raids, so dungeons and the open world stay quiet',
-        'Very lightweight and works without any setup',
+        'A buff, debuff and cooldown tracker that doubles as a piece of art',
+        'Glass lights up, fades and counts down as your auras come and go',
+        'Pick a different window for every character and specialization',
+        'Any class can use any window, so style beats tradition',
+        'Easy setup: search for a spell and drop it into a piece of glass',
       ],
-      howTo:
-        'Install it and you are done: the next time you taunt in a raid, your group will know. Use the slash command to switch it off for a night or reset it.',
-      commands: [
-        { command: '/itaunted on', description: 'Turn announcements on' },
-        { command: '/itaunted off', description: 'Turn announcements off' },
-        { command: '/itaunted reset', description: 'Reset the settings' },
+      gallery: [
+        {
+          src: '/addons/divine-window/sally-whitemane-fx.webp',
+          alt: 'Sally Whitemane stained-glass window fully lit up in game',
+        },
+        {
+          src: '/addons/divine-window-paladin/holypaladin.webp',
+          alt: 'Holy Paladin stained-glass window',
+        },
+        {
+          src: '/addons/divine-window-enemies/xalatath.webp',
+          alt: "Xal'atath stained-glass window",
+        },
       ],
-      gameVersions: ['Retail', 'Classic (Era)', 'Classic TBC', 'MoP Classic', 'Forever'],
-      curseforge: 'https://www.curseforge.com/wow/addons/i-taunted',
-      wago: 'https://addons.wago.io/addons/i-taunted',
+      extensions: [
+        {
+          id: 'divine-window-paladin',
+          title: 'Divine Window: Paladin Windows',
+          description: 'Holy, Retribution and Protection, each in its own radiant window.',
+          curseforge: 'https://www.curseforge.com/wow/addons/divine-window-paladin',
+          wago: 'https://addons.wago.io/addons/divine-window-paladin',
+        },
+        {
+          id: 'divine-window-enemies',
+          title: 'Divine Window: Enemies Windows',
+          description: 'Famous Warcraft villains in glass, with a secret window to discover.',
+          curseforge: 'https://www.curseforge.com/wow/addons/divine-window-enemies',
+          wago: 'https://addons.wago.io/addons/divine-window-enemies',
+        },
+      ],
+      note: 'Divine Window shows its art through window packs. Install it together with at least one pack, such as the Paladin or Enemies windows.',
+      gameVersions: ['Retail', 'Classic', 'Forever'],
+      curseforge: 'https://www.curseforge.com/wow/addons/divine-window',
+      wago: 'https://addons.wago.io/addons/divine-window',
+    },
+  },
+  {
+    id: 'divine-window-paladin',
+    category: 'games',
+    title: 'Divine Window: Paladin Windows',
+    description: 'Hand-drawn Holy, Retribution and Protection windows for Divine Window.',
+    longDescription:
+      'Bring the Light to your interface. This window pack adds three hand-drawn stained-glass Paladin windows to Divine Window, one for each specialization: serene Holy, fierce Retribution and steadfast Protection. Made for Paladins, but every class is welcome to wear them.',
+    tags: ['World of Warcraft', 'Addon', 'Paladin', 'Artwork'],
+    date: new Date('August 11, 2024').toISOString(),
+    addon: {
+      logo: '/addons/divine-window-paladin/logo.webp',
+      highlights: [
+        'Three windows: Holy, Retribution and Protection',
+        'Hand-drawn stained glass that lights up with your auras',
+        'Works with every class, not only Paladins',
+      ],
+      gallery: [
+        { src: '/addons/divine-window-paladin/holypaladin.webp', alt: 'Holy Paladin window' },
+        {
+          src: '/addons/divine-window-paladin/divinewindow_paladin_retri.webp',
+          alt: 'Retribution Paladin window',
+        },
+        { src: '/addons/divine-window-paladin/prot-pala.webp', alt: 'Protection Paladin window' },
+      ],
+      parent: 'divine-window',
+      note: 'This is a window pack. It needs Divine Window to work.',
+      gameVersions: ['Retail', 'Classic', 'Forever'],
+      curseforge: 'https://www.curseforge.com/wow/addons/divine-window-paladin',
+      wago: 'https://addons.wago.io/addons/divine-window-paladin',
+    },
+  },
+  {
+    id: 'divine-window-enemies',
+    category: 'games',
+    title: 'Divine Window: Enemies Windows',
+    description: "Warcraft's most famous villains, captured in stained glass for Divine Window.",
+    longDescription:
+      "Who says the villains can't look divine? This window pack for Divine Window immortalises some of Warcraft's most memorable foes in hand-drawn stained glass, from Xal'atath and Sally Whitemane to Kel'Thuzad's beloved cat Mr. Bigglesworth. And there is a secret window waiting for those who go looking.",
+    tags: ['World of Warcraft', 'Addon', 'Artwork', 'Lore'],
+    date: new Date('August 11, 2024').toISOString(),
+    addon: {
+      logo: '/addons/divine-window-enemies/logo.webp',
+      highlights: [
+        "Xal'atath, Sally Whitemane and Mr. Bigglesworth in stained glass",
+        'A hidden bonus window for the curious',
+        'Works with every class and specialization',
+      ],
+      gallery: [
+        { src: '/addons/divine-window-enemies/xalatath.webp', alt: "Xal'atath window" },
+        { src: '/addons/divine-window-enemies/sallywhitemane.webp', alt: 'Sally Whitemane window' },
+        { src: '/addons/divine-window-enemies/kt-kitty.webp', alt: 'Mr. Bigglesworth window' },
+      ],
+      parent: 'divine-window',
+      note: 'This is a window pack. It needs Divine Window to work.',
+      gameVersions: ['Retail', 'Classic', 'Forever'],
+      curseforge: 'https://www.curseforge.com/wow/addons/divine-window-enemies',
+      wago: 'https://addons.wago.io/addons/divine-window-enemies',
     },
   },
   {
     id: 'express-your-elf',
     category: 'games',
     title: 'Express Your Elf',
-    description:
-      'A button bar full of jokes, flirts, compliments and insults for roleplay and everyday chat.',
+    description: 'One-click jokes, flirts, compliments and cheeky insults for roleplay and chat.',
     longDescription:
-      'Express Your Elf gives roleplayers and chatty players a line for every mood. Press Flirt, Joke, Compliment or Rude and you get a line that fits your race, class, faction and zone, ready to send. Nothing is ever posted by itself: you decide when to speak.',
+      'Never be lost for words again. Express Your Elf gives roleplayers and chatty adventurers a handy button bar full of jokes, flirts, compliments, gifts and playful insults that fit your race, class, faction and where you are in Azeroth. You stay in control: nothing is said until you decide it is the right moment.',
     tags: ['World of Warcraft', 'Addon', 'Roleplay', 'Chat'],
     date: new Date('May 26, 2020').toISOString(),
     addon: {
+      logo: '/addons/express-your-elf/logo.webp',
       highlights: [
-        'Close to a thousand jokes, flirts, pick-up lines, compliments, insults and emotes',
-        'Lines that fit your race, class, faction and zone, plus seasonal lines for the holidays',
-        'Running jokes that keep coming back, for the players who pay attention',
-        'Cheekier lines are hidden until you switch them on yourself',
-        'Plays nicely next to roleplay addons such as TRP3',
+        'A huge library of jokes, pick-up lines, compliments and emotes',
+        'Lines that match your character and your surroundings',
+        'Running gags and seasonal surprises for regular players',
+        'Cheekier content stays hidden until you choose to switch it on',
+        'A compact button bar that you can tuck away whenever you like',
       ],
-      howTo:
-        'Type /eyelf to open the button bar, pick a mood and send the line when it suits the moment. You can hide the bar or move it out of the way at any time.',
-      commands: [
-        { command: '/eyelf', description: 'Open the button bar' },
-        { command: '/eyelf show', description: 'Show the button bar' },
-        { command: '/eyelf hide', description: 'Hide the button bar' },
-        { command: '/eyelf reset', description: 'Reset its position and settings' },
+      gallery: [
+        { src: '/addons/express-your-elf/express-your-elf-flirt.webp', alt: 'A flirt in action' },
+        { src: '/addons/express-your-elf/express-your-elf-joke.webp', alt: 'A Paladin joke' },
+        {
+          src: '/addons/express-your-elf/express-your-elf-yoink-man.webp',
+          alt: 'The Yoink Man running gag',
+        },
+        { src: '/addons/express-your-elf/express-your-elf-gift.webp', alt: 'Giving a gift' },
+        {
+          src: '/addons/express-your-elf/express-your-elf-collapse.webp',
+          alt: 'The Express Your Elf button bar',
+        },
       ],
-      gameVersions: ['Retail', 'Classic (Era)', 'Classic TBC', 'MoP Classic', 'Forever'],
+      gameVersions: ['Retail', 'Classic', 'Forever'],
       curseforge: 'https://www.curseforge.com/wow/addons/express-your-elf',
       wago: 'https://addons.wago.io/addons/express-your-elf',
     },
@@ -183,68 +280,25 @@ export const projects: Project[] = [
     id: 'nurse-nancy',
     category: 'games',
     title: 'Nurse Nancy',
-    description: 'A funny line for every resurrection, battle res and mass res you cast.',
+    description: 'A witty one-liner for every resurrection, battle res and mass res.',
     longDescription:
-      'Nurse Nancy keeps healers company. Every time you bring someone back, she tells your party or raid with a witty line that fits the zone and the class and race of you and your target. Over three hundred lines, so wiping on the same boss stays fun a little longer.',
+      'Wipes happen. Nurse Nancy makes getting back up a lot more fun. Every time you resurrect someone, she tells your group with a witty line that fits the moment, the place and the people involved. A small touch that turns corpse runs into laughs.',
     tags: ['World of Warcraft', 'Addon', 'Healing', 'Chat'],
     date: new Date('April 23, 2020').toISOString(),
     addon: {
+      logo: '/addons/nurse-nancy/logo.webp',
       highlights: [
-        'More than 300 lines that change with zone, class and race',
-        'Works with resurrection spells, battle res, mass res, trinkets and consumables',
-        'Talks in party, raid or instance chat only',
-        'Choose where she speaks: open world, party, raid, and separately for Raid Finder and Dungeon Finder',
+        'Funny resurrection messages that change with zone, class and race',
+        'Works with resurrections, battle res and mass res',
+        'Only talks to your party or raid, never to strangers',
+        'Choose exactly where and when Nancy speaks up',
       ],
-      howTo:
-        'Install it and resurrect someone. Nancy does the talking. Use the slash command if you want her to be quiet for a while.',
-      commands: [
-        { command: '/nn on', description: 'Turn the messages on' },
-        { command: '/nn off', description: 'Turn the messages off' },
+      gallery: [
+        { src: '/addons/nurse-nancy/nurse-nancy-config.webp', alt: 'Nurse Nancy settings' },
       ],
-      gameVersions: ['Retail', 'Classic (Era)', 'MoP Classic', 'Titan Reforged', 'Forever'],
+      gameVersions: ['Retail', 'Classic', 'Forever'],
       curseforge: 'https://www.curseforge.com/wow/addons/nurse-nancy',
       wago: 'https://addons.wago.io/addons/nurse-nancy',
-    },
-  },
-  {
-    id: 'divine-window',
-    category: 'games',
-    title: 'Divine Window',
-    description:
-      'Track your buffs, debuffs and cooldowns as pieces of a hand-drawn stained-glass window.',
-    longDescription:
-      'Divine Window turns aura tracking into art. Every buff, debuff or cooldown you follow is a piece of a stained-glass window that lights up when it is active, so one glance tells you what is running. Track up to 13 auras per window and pick a different window for each character and spec.',
-    tags: ['World of Warcraft', 'Addon', 'UI', 'Artwork'],
-    date: new Date('August 11, 2024').toISOString(),
-    addon: {
-      highlights: [
-        'Track up to 13 buffs, debuffs or cooldowns in one window',
-        'Show them as simply on or off, or with stacks, cooldown, duration or channeling',
-        'Add spells by name or spell ID with a searchable list',
-        'A different window per character and spec, and any class can use any window',
-      ],
-      howTo:
-        'Divine Window needs at least one window pack to show something. Install Divine Window and a pack, type /dw config, choose a window for your character and fill its pieces with the spells you want to follow.',
-      commands: [{ command: '/dw config', description: 'Open the settings' }],
-      extensions: [
-        {
-          title: 'Paladin Windows',
-          description: 'Three Paladin windows: Holy, Retribution and Protection.',
-          curseforge: 'https://www.curseforge.com/wow/addons/divine-window-paladin',
-          wago: 'https://addons.wago.io/addons/divine-window-paladin',
-        },
-        {
-          title: 'Enemies Windows',
-          description:
-            "Famous Warcraft villains: Xal'atath, Sally Whitemane, Mr. Bigglesworth and one secret window.",
-          curseforge: 'https://www.curseforge.com/wow/addons/divine-window-enemies',
-          wago: 'https://addons.wago.io/addons/divine-window-enemies',
-        },
-      ],
-      note: 'During combat on Retail, Blizzard hides some auras from addons, so those pieces cannot light up until combat ends.',
-      gameVersions: ['Retail', 'Classic (Era)', 'Classic TBC', 'MoP Classic', 'Forever'],
-      curseforge: 'https://www.curseforge.com/wow/addons/divine-window',
-      wago: 'https://addons.wago.io/addons/divine-window',
     },
   },
   {
@@ -253,23 +307,18 @@ export const projects: Project[] = [
     title: 'The Wishing Table',
     description: 'Funny group announcements for your feasts, food tables, cauldrons and soulwells.',
     longDescription:
-      'The Wishing Table lets your group know what you brought to the table. Put down a feast, a mage table, a cauldron or a soulwell and your party or raid gets a random, funny line, so everyone knows who to thank.',
+      'Dinner is served! The Wishing Table lets your group know what you brought to the table. Drop a feast, a mage table, a cauldron or a soulwell and your party or raid gets a cheerful line, so everyone knows who to thank before the pull.',
     tags: ['World of Warcraft', 'Addon', 'Chat', 'Cooking'],
     date: new Date('December 2, 2024').toISOString(),
     addon: {
+      logo: '/addons/the-wishing-table/logo.webp',
       highlights: [
-        'Close to 180 lines that change with class, race, zone, time of day and time of year',
-        'Feasts, food tables, mage tables, cauldrons, soulwells and other group goodies',
-        'One message per table, only in party, raid or instance chat',
-        'Stays quiet during boss fights, Mythic+ keys and PvP',
+        'Playful announcements for feasts, food tables, cauldrons and soulwells',
+        'Lines that change with your character, location and the season',
+        'Announces once per table, without spamming chat',
+        'Stays quiet when it matters: boss fights, keys and PvP',
       ],
-      howTo:
-        'Install it and put down something tasty. Type /twt to see the options, for example to switch off a chat channel.',
-      commands: [
-        { command: '/twt', description: 'Show the commands and settings' },
-        { command: '/twt reset', description: 'Reset the settings' },
-      ],
-      gameVersions: ['Retail', 'Classic (Era)', 'Classic TBC', 'MoP Classic', 'Forever'],
+      gameVersions: ['Retail', 'Classic', 'Forever'],
       curseforge: 'https://www.curseforge.com/wow/addons/the-wishing-table',
       wago: 'https://addons.wago.io/addons/the-wishing-table',
     },
@@ -278,23 +327,97 @@ export const projects: Project[] = [
     id: 'afk-answering-machine',
     category: 'games',
     title: 'AFK Answering Machine',
-    description: 'A funny automatic reply for everyone who whispers you while you are away.',
+    description: 'Funny voicemail-style replies for everyone who whispers you while you are away.',
     longDescription:
-      'AFK Answering Machine picks up when you cannot. While you are away from your keyboard, anyone who whispers you gets a funny voicemail-style reply that fits your class, race and faction, so they know you will get back to them.',
+      'Stepped away for a snack? AFK Answering Machine picks up for you. Anyone who whispers you while you are away gets a funny voicemail-style reply that fits your character, so your friends are entertained instead of ignored.',
     tags: ['World of Warcraft', 'Addon', 'Chat', 'Fun'],
     date: new Date('April 23, 2023').toISOString(),
     addon: {
+      logo: '/addons/afk-answering-machine/logo.webp',
       highlights: [
-        'Random answering machine messages that fit your class, race and faction',
-        'Replies by itself while you are away',
-        'Switch the answering machine on or off whenever you like',
+        'A fresh, funny away message every time',
+        'Replies that fit your class, race and faction',
+        'Works automatically as soon as you go AFK',
       ],
-      howTo:
-        'Install it and go make a cup of tea. Type /afkam to open the settings and switch the answering machine on or off.',
-      commands: [{ command: '/afkam', description: 'Open the settings' }],
-      gameVersions: ['Retail', 'Classic versions', 'Forever'],
+      gallery: [
+        {
+          src: '/addons/afk-answering-machine/afk-answering-machine-going-afk.webp',
+          alt: 'An answering machine message when going AFK',
+        },
+      ],
+      gameVersions: ['Retail', 'Classic', 'Forever'],
       curseforge: 'https://www.curseforge.com/wow/addons/afk-answering-machine',
       wago: 'https://addons.wago.io/addons/afk-answering-machine',
+    },
+  },
+  {
+    id: 'i-taunted',
+    aliases: ['itaunted'],
+    category: 'games',
+    title: 'I Taunted',
+    description: 'A lightweight taunt announcer that keeps your raid in the loop.',
+    longDescription:
+      'Tank swaps go smoother when everyone knows what just happened. I Taunted quietly tells your raid whenever you or your pet taunt, complete with the raid marker of your target, so your co-tank and healers can react in time. Install it and forget about it.',
+    tags: ['World of Warcraft', 'Addon', 'Tanking', 'Raiding'],
+    date: new Date('June 23, 2020').toISOString(),
+    addon: {
+      logo: '/addons/i-taunted/logo.webp',
+      highlights: [
+        'Clear taunt announcements for tanks and their pets',
+        'Shows the raid marker of your target',
+        'Smart about area taunts, so chat stays clean',
+        'Only active in raids and needs no setup',
+      ],
+      gameVersions: ['Retail', 'Classic', 'Forever'],
+      curseforge: 'https://www.curseforge.com/wow/addons/i-taunted',
+      wago: 'https://addons.wago.io/addons/i-taunted',
+    },
+  },
+  {
+    id: 'master-commander',
+    category: 'games',
+    title: 'Master and Commander',
+    description:
+      'Our original Protection Paladin addon, and the first home of the stained-glass window.',
+    longDescription:
+      'Where it all began. Master and Commander was a toolkit for Protection Paladins, with handy announcements, macros and a live stats bar. Its "Holy window", a stained-glass frame that lit up as abilities became active, later grew into Divine Window. It is no longer updated, but it remains part of our story.',
+    tags: ['World of Warcraft', 'Addon', 'Paladin', 'Classic'],
+    date: new Date('December 29, 2008').toISOString(),
+    addon: {
+      legacy: true,
+      highlights: [
+        'Combat and tanking announcements for Paladins',
+        'The original stained-glass "Holy window"',
+        'Ready-made Paladin macros and a live stats bar',
+      ],
+      gallery: [
+        {
+          src: '/addons/master-commander/tanking.webp',
+          alt: 'Master and Commander tanking options',
+        },
+        { src: '/addons/master-commander/holy.webp', alt: 'Master and Commander healing options' },
+      ],
+      gameVersions: ['Retail (no longer updated)'],
+      curseforge: 'https://www.curseforge.com/wow/addons/master-commander',
+    },
+  },
+  {
+    id: 'wow-guild-armory',
+    category: 'games',
+    title: 'WoW Guild Armory',
+    description: 'A classic web add-on that showed your guild roster on your own website.',
+    longDescription:
+      'Before guild websites were everywhere, WoW Guild Armory put your guild roster on your own site. It kept your member list up to date every day, with list and class views for your visitors. A piece of World of Warcraft web history that is no longer maintained.',
+    tags: ['World of Warcraft', 'Website', 'Guilds', 'Classic'],
+    addon: {
+      legacy: true,
+      highlights: [
+        'Your guild roster on your own website',
+        'Updated automatically every day',
+        'List and class views for visitors',
+      ],
+      gameVersions: ['Website add-on (no longer updated)'],
+      curseforge: 'https://www.curseforge.com/wow/addons/wow-guild-armory',
     },
   },
 

@@ -174,20 +174,56 @@ const FeatureList = styled.ul`
   line-height: 1.8;
 `;
 
-const CommandList = styled.dl`
-  margin: 0;
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 8px 20px;
-  color: #c9c9c9;
+const TitleRow = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 16px;
 
-  dt {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    color: #fff;
+  h1 {
+    margin: 0;
+  }
+`;
+
+const Logo = styled.img`
+  width: 88px;
+  height: 88px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  flex-shrink: 0;
+`;
+
+const GalleryGrid = styled.div`
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+
+  a {
+    display: block;
+    overflow: hidden;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.03);
   }
 
-  dd {
-    margin: 0;
+  img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: contain;
+    background: rgba(0, 0, 0, 0.35);
+    transition: transform 0.3s ease;
+  }
+
+  a:hover img {
+    transform: scale(1.04);
+  }
+`;
+
+const TextLink = styled(Link)`
+  color: #00999a;
+
+  &:hover {
+    text-decoration: underline;
   }
 `;
 
@@ -268,6 +304,7 @@ interface PageProps {
   project: Project;
   category: Category;
   relatedProjects: Project[];
+  parent?: Pick<Project, 'id' | 'title'> | null;
   redirectFrom?: string;
 }
 
@@ -291,6 +328,7 @@ export default function ProjectPage({
   project,
   category,
   relatedProjects,
+  parent,
   redirectFrom,
 }: PageProps) {
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://spacecorp.nl';
@@ -315,12 +353,13 @@ export default function ProjectPage({
   }
 
   const addon = project.addon;
+  const shareImage = project.image || addon?.logo;
   const jsonLd: JsonLd = {
     '@context': 'https://schema.org',
     '@type': 'CreativeWork',
     name: project.title,
     description: project.longDescription,
-    image: project.image ? `${baseUrl}${project.image}` : undefined,
+    image: shareImage ? `${baseUrl}${shareImage}` : undefined,
     datePublished: project?.date || null,
     creator: {
       '@type': 'Organization',
@@ -343,13 +382,13 @@ export default function ProjectPage({
         <meta property="og:url" content={projectUrl} />
         <meta property="og:title" content={`${project.title} | Space Corp`} />
         <meta property="og:description" content={project.longDescription || project.description} />
-        {project.image && <meta property="og:image" content={`${baseUrl}${project.image}`} />}
+        {shareImage && <meta property="og:image" content={`${baseUrl}${shareImage}`} />}
 
         {/* Twitter Card */}
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={`${project.title} | Space Corp`} />
         <meta name="twitter:description" content={project.longDescription || project.description} />
-        {project.image && <meta name="twitter:image" content={`${baseUrl}${project.image}`} />}
+        {shareImage && <meta name="twitter:image" content={`${baseUrl}${shareImage}`} />}
 
         {/* Canonical URL */}
         <link rel="canonical" href={projectUrl} />
@@ -370,13 +409,16 @@ export default function ProjectPage({
         <BackLink href="/projects">← Back to projects</BackLink>
 
         <Header>
-          <ProjectTitle>{project.title}</ProjectTitle>
+          <TitleRow>
+            {addon?.logo && <Logo src={addon.logo} alt={`${project.title} logo`} />}
+            <ProjectTitle>{project.title}</ProjectTitle>
+          </TitleRow>
           <ProjectMeta>
             <MetaItem>{category.title}</MetaItem>
           </ProjectMeta>
         </Header>
 
-        {project.image && <ProjectImage src={project.image} alt={project.title} />}
+        {project.image && !addon && <ProjectImage src={project.image} alt={project.title} />}
 
         <Content>
           <MainContent>
@@ -387,8 +429,17 @@ export default function ProjectPage({
 
             {addon && (
               <>
+                {addon.parent && parent && (
+                  <Note>
+                    {addon.note} Get{' '}
+                    <TextLink href={`/projects/${parent.id}`}>{parent.title}</TextLink> first.
+                  </Note>
+                )}
+
                 <Section>
-                  <SectionTitle>Features</SectionTitle>
+                  <SectionTitle>
+                    {addon.legacy ? 'What it did' : 'Why you will love it'}
+                  </SectionTitle>
                   <FeatureList>
                     {addon.highlights.map((item) => (
                       <li key={item}>{item}</li>
@@ -396,10 +447,16 @@ export default function ProjectPage({
                   </FeatureList>
                 </Section>
 
-                {addon.howTo && (
+                {addon.gallery && addon.gallery.length > 0 && (
                   <Section>
-                    <SectionTitle>Getting started</SectionTitle>
-                    <SectionText>{addon.howTo}</SectionText>
+                    <SectionTitle>Gallery</SectionTitle>
+                    <GalleryGrid>
+                      {addon.gallery.map((image) => (
+                        <a key={image.src} href={image.src} target="_blank" rel="noopener">
+                          <img src={image.src} alt={image.alt} loading="lazy" />
+                        </a>
+                      ))}
+                    </GalleryGrid>
                   </Section>
                 )}
 
@@ -409,17 +466,25 @@ export default function ProjectPage({
                     <ExtensionList>
                       {addon.extensions.map((extension) => (
                         <Extension key={extension.title}>
-                          <h3>{extension.title}</h3>
+                          <h3>
+                            {extension.id ? (
+                              <TextLink href={`/projects/${extension.id}`}>
+                                {extension.title}
+                              </TextLink>
+                            ) : (
+                              extension.title
+                            )}
+                          </h3>
                           <p>{extension.description}</p>
                           <InlineLinks>
                             {extension.curseforge && (
                               <a href={extension.curseforge} target="_blank" rel="noopener">
-                                CurseForge
+                                {extension.title} on CurseForge
                               </a>
                             )}
                             {extension.wago && (
                               <a href={extension.wago} target="_blank" rel="noopener">
-                                Wago
+                                on Wago
                               </a>
                             )}
                           </InlineLinks>
@@ -429,21 +494,39 @@ export default function ProjectPage({
                   </Section>
                 )}
 
-                {addon.commands && addon.commands.length > 0 && (
-                  <Section>
-                    <SectionTitle>Slash commands</SectionTitle>
-                    <CommandList>
-                      {addon.commands.map((item) => (
-                        <div key={item.command} style={{ display: 'contents' }}>
-                          <dt>{item.command}</dt>
-                          <dd>{item.description}</dd>
-                        </div>
-                      ))}
-                    </CommandList>
-                  </Section>
-                )}
+                {addon.note && !addon.parent && <Note>{addon.note}</Note>}
 
-                {addon.note && <Note>{addon.note}</Note>}
+                <Section>
+                  <SectionTitle>Download</SectionTitle>
+                  <SectionText>
+                    {addon.legacy
+                      ? `${project.title} is no longer updated, but you can still find it on `
+                      : `Install ${project.title} for free from `}
+                    <a
+                      href={addon.curseforge}
+                      target="_blank"
+                      rel="noopener"
+                      style={{ color: '#00999a' }}
+                    >
+                      CurseForge
+                    </a>
+                    {addon.wago && (
+                      <>
+                        {' '}
+                        or{' '}
+                        <a
+                          href={addon.wago}
+                          target="_blank"
+                          rel="noopener"
+                          style={{ color: '#00999a' }}
+                        >
+                          Wago Addons
+                        </a>
+                      </>
+                    )}
+                    {addon.legacy ? '.' : ', or with any addon manager that uses them.'}
+                  </SectionText>
+                </Section>
               </>
             )}
 
@@ -458,18 +541,22 @@ export default function ProjectPage({
           <Sidebar>
             {addon && (
               <Card>
-                <CardTitle>Download</CardTitle>
+                <CardTitle>{addon.legacy ? 'Find it' : 'Download'}</CardTitle>
                 <DownloadButton href={addon.curseforge} target="_blank" rel="noopener">
-                  Get it on CurseForge
+                  {addon.legacy ? 'View' : 'Get'} {project.title} on CurseForge
                 </DownloadButton>
-                <DownloadButton href={addon.wago} target="_blank" rel="noopener">
-                  Get it on Wago
-                </DownloadButton>
+                {addon.wago && (
+                  <DownloadButton href={addon.wago} target="_blank" rel="noopener">
+                    Get {project.title} on Wago
+                  </DownloadButton>
+                )}
                 <SmallText>Works on: {addon.gameVersions.join(', ')}.</SmallText>
-                <SmallText>
-                  © Space Corp. All rights reserved. See the{' '}
-                  <Link href="/addons/license">addon license</Link>.
-                </SmallText>
+                {!addon.legacy && (
+                  <SmallText>
+                    © Space Corp. All rights reserved. See the{' '}
+                    <Link href="/addons/license">addon license</Link>.
+                  </SmallText>
+                )}
               </Card>
             )}
 
@@ -529,14 +616,25 @@ export const getStaticProps: GetStaticProps<PageProps, Params> = ({ params }) =>
     (p) => p.category === project.category && p.id !== project.id
   );
 
-  // Get up to 3 related projects from the same category
-  const relatedProjects = categoryProjects.slice(0, 3);
+  const parentProject = project.addon?.parent ? getProjectById(project.addon.parent) : undefined;
+  const parent = parentProject ? { id: parentProject.id, title: parentProject.title } : null;
+
+  // Up to 3 related, visible projects from the same category, starting with family members
+  const family = (p: Project) =>
+    p.id === project.addon?.parent ||
+    p.addon?.parent === project.id ||
+    (!!project.addon?.parent && p.addon?.parent === project.addon.parent);
+  const relatedProjects = categoryProjects
+    .filter((p) => !p.hidden && !p.addon?.legacy)
+    .sort((a, b) => Number(family(b)) - Number(family(a)))
+    .slice(0, 3);
 
   return {
     props: {
       project,
       category,
       relatedProjects,
+      parent,
       ...(project.id !== id ? { redirectFrom: id } : {}),
     },
   };

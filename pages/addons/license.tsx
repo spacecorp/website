@@ -38,7 +38,7 @@ const List = styled.ul`
   }
 `;
 
-const addons = projects.filter((project) => project.addon);
+const addons = projects.filter((project) => project.addon && !project.addon.legacy);
 
 const AddonLicense: NextPage = () => {
   return (
